@@ -1,0 +1,45 @@
+# Bannerlord (v1.5.7) engine findings
+
+Facts established by experiments on the shipping game while building the sim and the mod it tests. Each is something that was not obvious and cost time. "Verified" means observed in the real engine; "unverified" means inferred.
+
+## Process / launch
+
+* **"Mod change detected" modal** (`#32770`, button OK) appears when the active module list differs from the last run and deletes the runtime shader cache. Invisible on a hidden desktop - click it programmatically. *Verified.*
+* The game must live on a local drive; .NET refuses to load DLLs from a network path. *Verified.*
+* Hidden-desktop launch (`CreateDesktopW` + `STARTUPINFO.lpDesktop`) works for rendering, ticking and in-engine screenshots; no audio output there. *Verified.*
+* A game window pushed off-screen on the normal desktop, or turned into a layered click-through window, makes the mission tick stall and later crashes with an access violation in `TaleWorlds.Native.dll`. *Verified.*
+* `engine_config.txt` options useful for headless runs: `postfx_motion_blur=0`, `postfx_dof=0`, `disable_sound=1`, `safely_exited=1` (prevents the Safe Mode prompt). *Verified.*
+* Steam: moving a game to another library by hand needs an `appmanifest_<appid>.acf` in the new library's `steamapps` and a `libraryfolders.vdf` that lists the new path; a minimal manifest makes Steam run a full verify/update (here ~95 GB staged and committed) - plan for it. *Verified.*
+
+## Bones and animation
+
+* `Skeleton.SetBoneLocalFrame(i, frame)` + `UpdateEntitialFramesFromLocalFrames()` from `MissionBehavior.OnMissionTick` sticks to the render; animation overwrites every tick, so set it every tick. *Verified.*
+* The human skeleton has exactly 28 bones (pelvis, l/r thigh, calf, foot, toe0, spine, spine1, spine2, neck, head, l/r clavicle, upperarm_twist (+1), foretwist (+1), hand, finger0). Spare bones (finger0, toe0) can carry custom skinning for jiggle. *Verified.*
+* A module **cannot add engine animation assets**; custom motion = per-tick bone overrides. *Verified.*
+* Actions map to animation clips: `Agent.GetCurrentAction(channel).GetName()` returns the action (`act_...`); `agent.ActionSet.GetAnimationName(ref ActionIndexCache)` returns the clip name used by the action sets (`ready_thrust_1h`, `release_slashright_1h`, ...). An `AnimationClip` is a time range (`Source1..Source2`, 30 fps keys) of a big `SkeletalAnimation`. `Agent.GetCurrentActionType(channel)` gives the broad type (`AttackMeleeAllBegin`, `JumpStart`, `Guard`, ...). *Verified.*
+* Jump is channel 0/1 actions `act_jump`, `act_jump_loop`, `act_jump_end` (types `JumpStart`, `FallAllBegin`, `JumpEnd`). A controller that overrides bones must yield while these run. *Verified.*
+
+## Weapons
+
+* An engine-wielded weapon is attached with its own fixed frame and **ignores bone overrides**; a custom-posed weapon needs your own `GameEntity` (`GameEntity.CreateEmpty` + `AddMultiMesh` + `SetGlobalFrame` every tick). *Verified.*
+* A custom weapon item **must** declare `body_name` and `item_holsters`, otherwise the game crashes when the agent spawns. *Verified.*
+* Item flag `ForceAttachOffHandPrimaryItemBone` makes the engine hold - and hit with - the weapon in the **left** hand. If your visible sword is elsewhere, hits come from the wrong place. *Verified.*
+* Item `weapon_length` (cm) extends the reach of the engine's melee check. The hit shape is the item's `body_name` physics shape (`bo_sword_one_handed` = two compiled capsules: blade radius 3.2 cm, guard 1.2 cm); there is no thickness attribute and the compiled shape cannot be authored with the available tools. *Verified (shapes read), thickness unverifiable.*
+* `Mission.MeleeHitCallback(ref AttackCollisionData, Agent attacker, Agent victim, GameEntity, ref float, ref MeleeCollisionReaction, ...)` is the native-called per-contact hook; a Harmony prefix can filter contacts. Filtering by distance to the *visible* blade rejected everything because the engine's hold frame differs from the visible mesh. *Verified.*
+* The engine weapon entity's frame (`Agent.GetWeaponEntityFromEquipmentSlot`) is not reliable for a hidden-mesh item. *Verified.*
+
+## Voice and sound
+
+* Engine voices (grunt, pain, death...) are played natively; `Agent.MakeVoice` is only the managed entry. The **voice definition index on the agent visuals** selects the voice set: `MBAgentVisuals.SetVoiceDefinitionIndex(-1, 1f)` silences an agent (definition string becomes empty), the game stayed stable. Definitions live in `Native/ModuleData/voice_definitions.xml` (`female_01`..). *Verified.*
+* `SoundEvent.CreateEventFromExternalFile(programmerEventName, soundFilePath, scene, is3d, isBlocking)` needs the name of an existing FMOD *programmer sound* event; the game's own is `event:/Extra/voiceover`. An invented name returns an event that plays nothing. *Verified by ear by the developer.*
+
+## Input
+
+* The user's real key bindings are in `Documents\Mount and Blade II Bannerlord\Configs\BannerlordGameKeys.xml`; nearly every letter is bound. Number keys 1-4 in a battle open the order menu (not weapon slots). *Verified.*
+* Input polling: `Input.IsKeyDown(InputKey.X)` works from a mission tick; combos need explicit modifier checks. *Verified.*
+
+## Misc
+
+* Agent scale (~1.055) makes `MatrixFrame.TransformToLocal` (assumes orthonormal) give wrong results; compose with `TransformToParent` and normalise manually. *Verified.*
+* The Windows desktop-capture of the *user's* screen must never be used for sim screenshots - only in-engine `Utilities.TakeScreenshot`.
+* Modules loaded through Harmony: the Harmony module must come first in the module list; the mod should only touch `HarmonyLib` types when the `0Harmony` assembly is present, so it still loads without it.

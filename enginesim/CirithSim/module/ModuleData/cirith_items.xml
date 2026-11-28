@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Items>
+  <Item id="cirith_body" name="Cirith Armor" mesh="cirith_body_armor" culture="Culture.vlandia" subtype="body_armor" weight="5" difficulty="0" appearance="1" Type="BodyArmor">
+    <ItemComponent><Armor body_armor="20" leg_armor="0" arm_armor="0" covers_body="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_legs" name="Cirith Greaves" mesh="cirith_legs_armor" culture="Culture.vlandia" subtype="leg_armor" weight="2" difficulty="0" appearance="1" Type="LegArmor">
+    <ItemComponent><Armor leg_armor="10" covers_legs="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_hands" name="Cirith Gauntlets" mesh="cirith_hands_armor" culture="Culture.vlandia" subtype="hand_armor" weight="1" difficulty="0" appearance="1" Type="HandArmor">
+    <ItemComponent><Armor arm_armor="5" covers_hands="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_head" name="Cirith Hair" mesh="cirith_head_armor" culture="Culture.vlandia" subtype="head_armor" weight="1" difficulty="0" appearance="1" Type="HeadArmor">
+    <ItemComponent><Armor head_armor="5" covers_head="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_dresstest" name="Cloth Test Dress" mesh="cirith_clothtest" culture="Culture.vlandia" subtype="body_armor" weight="3" difficulty="0" appearance="1" Type="BodyArmor">
+    <ItemComponent><Armor body_armor="10" leg_armor="5" covers_body="true" covers_legs="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <!-- CLOTHVARS -->
+  <Item id="cirith_dressvar_0" name="Cloth Var 0" mesh="cirith_clothvar_0" culture="Culture.vlandia" subtype="body_armor" weight="3" difficulty="0" appearance="1" Type="BodyArmor">
+    <ItemComponent><Armor body_armor="10" leg_armor="5" covers_body="true" covers_legs="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_dressvar_1" name="Cloth Var 1" mesh="cirith_clothvar_1" culture="Culture.vlandia" subtype="body_armor" weight="3" difficulty="0" appearance="1" Type="BodyArmor">
+    <ItemComponent><Armor body_armor="10" leg_armor="5" covers_body="true" covers_legs="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_dressvar_2" name="Cloth Var 2" mesh="cirith_clothvar_2" culture="Culture.vlandia" subtype="body_armor" weight="3" difficulty="0" appearance="1" Type="BodyArmor">
+    <ItemComponent><Armor body_armor="10" leg_armor="5" covers_body="true" covers_legs="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_dressvar_3" name="Cloth Var 3" mesh="cirith_clothvar_3" culture="Culture.vlandia" subtype="body_armor" weight="3" difficulty="0" appearance="1" Type="BodyArmor">
+    <ItemComponent><Armor body_armor="10" leg_armor="5" covers_body="true" covers_legs="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_dressvar_4" name="Cloth Var 4" mesh="cirith_clothvar_4" culture="Culture.vlandia" subtype="body_armor" weight="3" difficulty="0" appearance="1" Type="BodyArmor">
+    <ItemComponent><Armor body_armor="10" leg_armor="5" covers_body="true" covers_legs="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_dressvar_5" name="Cloth Var 5" mesh="cirith_clothvar_5" culture="Culture.vlandia" subtype="body_armor" weight="3" difficulty="0" appearance="1" Type="BodyArmor">
+    <ItemComponent><Armor body_armor="10" leg_armor="5" covers_body="true" covers_legs="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_dressvar_6" name="Cloth Var 6" mesh="cirith_clothvar_6" culture="Culture.vlandia" subtype="body_armor" weight="3" difficulty="0" appearance="1" Type="BodyArmor">
+    <ItemComponent><Armor body_armor="10" leg_armor="5" covers_body="true" covers_legs="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <Item id="cirith_dressvar_7" name="Cloth Var 7" mesh="cirith_clothvar_7" culture="Culture.vlandia" subtype="body_armor" weight="3" difficulty="0" appearance="1" Type="BodyArmor">
+    <ItemComponent><Armor body_armor="10" leg_armor="5" covers_body="true" covers_legs="true" material_type="Cloth" /></ItemComponent>
+    <Flags />
+  </Item>
+  <!-- /CLOTHVARS -->
+  <!-- the item itself uses an invisible 1 mm mesh (stats, hitbox and physics body stay); the visible sword is the mesh "cirith_sword" that the CirithSim DLL places on the left hand every tick. Her own KUF weapon (E_DS_NZ_R). In her original files it is always attached to her R hand = Bannerlord's LEFT hand, so the engine attaches it to the left-hand bone (ForceAttachOffHandPrimaryItemBone) -->
+  <Item id="cirith_sword" name="Cirith's Blade" mesh="cirith_sword_hidden" culture="Culture.vlandia" weight="1.1" difficulty="0" appearance="1" value="1500" Type="OneHandedWeapon" body_name="bo_sword_one_handed" item_holsters="sword_left_hip">
+    <ItemComponent>
+      <Weapon weapon_class="OneHandedSword" weapon_balance="95" thrust_speed="95" speed_rating="96" missile_speed="0" weapon_length="150" thrust_damage="24" thrust_damage_type="Pierce" swing_damage="32" swing_damage_type="Cut" item_usage="onehanded_block_shield_swing_thrust" physics_material="metal_weapon">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <!-- (the left-hand attach flag was removed: the sword is now a RIGHT-hand weapon, so the engine holds the item - and its hit volume - in the right hand) -->
+  </Item>
+  <!-- VR variant (BannerlordVR loaded): the same weapon with its VISIBLE mesh, drawn by the engine like any normal weapon in the right hand; the DLL swaps cirith_sword for it when VR is detected -->
+  <Item id="cirith_sword_vr" name="Cirith's Blade (VR)" mesh="cirith_sword" culture="Culture.vlandia" weight="1.1" difficulty="0" appearance="1" value="1500" Type="OneHandedWeapon" body_name="bo_sword_one_handed" item_holsters="sword_left_hip">
+    <ItemComponent>
+      <Weapon weapon_class="OneHandedSword" weapon_balance="95" thrust_speed="95" speed_rating="96" missile_speed="0" weapon_length="150" thrust_damage="24" thrust_damage_type="Pierce" swing_damage="32" swing_damage_type="Cut" item_usage="onehanded_block_shield_swing_thrust" physics_material="metal_weapon">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <!-- (the left-hand attach flag was removed: the sword is now a RIGHT-hand weapon, so the engine holds the item - and its hit volume - in the right hand) -->
+  </Item>
+  <Item id="cirith_probe" name="Axis probe" mesh="cirith_probe" culture="Culture.vlandia" weight="1.1" difficulty="0" appearance="1" value="1500" Type="OneHandedWeapon" body_name="bo_sword_one_handed" item_holsters="sword_left_hip">
+    <ItemComponent>
+      <Weapon weapon_class="OneHandedSword" weapon_balance="95" thrust_speed="95" speed_rating="96" missile_speed="0" weapon_length="92" thrust_damage="24" thrust_damage_type="Pierce" swing_damage="32" swing_damage_type="Cut" item_usage="onehanded_block_shield_swing_thrust" physics_material="metal_weapon">
+        <WeaponFlags MeleeWeapon="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags ForceAttachOffHandPrimaryItemBone="true" />
+  </Item>
+</Items>

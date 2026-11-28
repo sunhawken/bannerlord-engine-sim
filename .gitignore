@@ -1,0 +1,7 @@
+enginesim/voice/orig/
+enginesim/voice/*.wav
+enginesim/CirithSim/module/ModuleData/voice/
+enginesim/CirithSim/bin/
+enginesim/CirithSim/obj/
+enginesim/out/
+*.bak
