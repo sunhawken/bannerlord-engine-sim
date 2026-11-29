@@ -70,3 +70,6 @@ Jiggle.Update now, in VR and flat alike: (1) drops single-frame accelerations >9
 
 ## Breast spike with the sword unequipped (2026-11-29)
 Without a custom clip the engine leaves only the ENTITIAL bone frames current; the local frames are stale. Jiggle re-seated l_finger0 (breasts) with SetBoneLocalFrame computed from the parent's entitial frame, so after UpdateEntitialFramesFromLocalFrames the bone landed ~15 cm off the chest and the bra stretched into a spike (WeaponAnim does not have the problem because it rewrites every local frame each tick). Fix: before placing spare bones, Jiggle rewrites ALL local frames from the current entitial frames. Verified offline (transplant/stretch_unw.py skins the body mesh with the engine bones dumped by sim commands brdbg2/brdbg3: stretched breast-bone edges 86 verts -> 0) and in the engine render.
+
+## Stronger jiggle (2026-11-29)
+Default gain 1 -> 2.0 (CIRITH_JIG=1 restores the old strength), springs a little softer/less damped (breast 5.8 Hz zeta 0.09, glutes 4.2/4.4 Hz zeta 0.11), displacement cap 3.5 -> 5 cm, acceleration clamp 25 -> 35 m/s^2, output slew limit 3 -> 6 m/s. Walk/strafe recording in the sim: breast rms 0.76 -> 2.30 cm (max 1.9 -> 5.0), glutes rms 1.38 -> 3.22 cm (max 3.35 -> 5.0). Spike gate, input low-pass and ponytail rate limit unchanged.

@@ -43,7 +43,7 @@ namespace CirithSim
             rBr = sk.GetBoneEntitialRestFrame((sbyte)iBr); rGl = sk.GetBoneEntitialRestFrame((sbyte)iGl); rGr = sk.GetBoneEntitialRestFrame((sbyte)iGr); rPon = sk.GetBoneEntitialRestFrame((sbyte)iPon);
             pivot = new Vec3(0, -0.0196f, 1.7847f);
             try { var f = Path.Combine(Path.GetDirectoryName(SimSubModule.LogPath), "ModuleData", "cirith_spare.txt"); foreach (var l in File.ReadAllLines(f)) { var p = l.Split(' '); if (p[0] == "pivot") pivot = new Vec3(F(p[1]), F(p[2]), F(p[3])); } } catch (Exception e) { SimSubModule.L("jiggle: pivot file " + e.Message); }
-            var jg = Environment.GetEnvironmentVariable("CIRITH_JIG"); gain = string.IsNullOrEmpty(jg) ? 1f : F(jg);
+            var jg = Environment.GetEnvironmentVariable("CIRITH_JIG"); gain = string.IsNullOrEmpty(jg) ? 2.0f : F(jg);   // default 2.0: clearly visible jiggle (CIRITH_JIG=1 is the old strength)
             SimSubModule.L($"jiggle init: bones chest={iChest} pelvis={iPelv} head={iHead} breast={iBr} glutes={iGl},{iGr} pony={iPon}; pivot={pivot}; gain={gain}; headRest={rHead.origin}; ponRest={rPon.origin}; brRest={rBr.origin}");
             return true;
         }
@@ -105,7 +105,7 @@ namespace CirithSim
             else if (have) { float k = 1f - (float)Math.Exp(-dt / 0.07f); var cv = Vec3.Lerp(cV, (cw - cW) / rawDt, k); var pv = Vec3.Lerp(pV, (pw - pW) / rawDt, k); var hv = Vec3.Lerp(hV, (hw - hW) / rawDt, k); cA = (cv - cV) / dt; pA = (pv - pV) / dt; hA = (hv - hV) / dt; cV = cv; pV = pv; hV = hv; }
             else { cV = pV = hV = Vec3.Zero; u = DirPar(gr, Dir(new Vec3(0, -0.12f, -1f))); om = Vec3.Zero; u2 = u; w2 = Vec3.Zero; have = true; }
             cW = cw; pW = pw; hW = hw;
-            bool vr = CirithVR.Active; if (vr && !patched) PatchSkeleton(); if (vr && !all.Contains(this)) all.Add(this); float lim = 25f;            // same strength as the normal game in VR
+            bool vr = CirithVR.Active; if (vr && !patched) PatchSkeleton(); if (vr && !all.Contains(this)) all.Add(this); float lim = 35f;            // same strength as the normal game in VR
             if (cA.Length > 90f || pA.Length > 90f || hA.Length > 90f) { cA = pA = hA = Vec3.Zero; spikes++; }   // spike gate (VR and flat): a single-frame tracking snap / recentre is not motion - drop it, keep the springs calm (real swings stay under ~60 m/s^2)
             Func<Vec3, Vec3> clampA = a => { float l = a.Length; return l > lim ? a * (lim / l) : a; };
             float ka = 1f - (float)Math.Exp(-dt / 0.025f); aSc = Vec3.Lerp(aSc, cA, ka); aSp = Vec3.Lerp(aSp, pA, ka); aSh = Vec3.Lerp(aSh, hA, ka);   // low-pass the acceleration input (kills single-frame noise)
@@ -113,11 +113,11 @@ namespace CirithSim
             if (float.IsNaN(cA.x + pA.x + hA.x)) { cA = pA = hA = aSc = aSp = aSh = Vec3.Zero; }
             // world accel -> model space (inverse entity rotation) -> bone-local axes
             var cAl = DirLoc(aChest.rotation, DirLoc(gr, cA)); var pAl = DirLoc(aPelv.rotation, DirLoc(gr, pA));
-            float lm = 0.035f * Math.Max(gain, 1f);
-            Spring(ref xBr, ref vBr, cAl, 6.5f * 6.2832f, 0.12f, gain, lm, dt);
-            Spring(ref xGl, ref vGl, pAl, 4.5f * 6.2832f, 0.14f, gain * 0.9f, lm, dt);
-            Spring(ref xGr, ref vGr, pAl, 4.8f * 6.2832f, 0.14f, gain * 0.9f, lm, dt);
-            Func<Vec3, Vec3, Vec3> slew = (prev, cur) => { var d = cur - prev; float m = 3f * dt, l = d.Length; return l > m ? prev + d * (m / l) : cur; };   // output slew limit: no visible pops (3 m/s, real swings peak ~1.5)
+            float lm = Math.Min(0.035f * Math.Max(gain, 1f), 0.05f);
+            Spring(ref xBr, ref vBr, cAl, 5.8f * 6.2832f, 0.09f, gain, lm, dt);
+            Spring(ref xGl, ref vGl, pAl, 4.2f * 6.2832f, 0.11f, gain * 0.9f, lm, dt);
+            Spring(ref xGr, ref vGr, pAl, 4.4f * 6.2832f, 0.11f, gain * 0.9f, lm, dt);
+            Func<Vec3, Vec3, Vec3> slew = (prev, cur) => { var d = cur - prev; float m = 6f * dt, l = d.Length; return l > m ? prev + d * (m / l) : cur; };   // output slew limit: no visible pops (3 m/s, real swings peak ~1.5)
             if (!haveOut) { xBrO = xBr; xGlO = xGl; xGrO = xGr; }
             xBrO = slew(xBrO, xBr); xGlO = slew(xGlO, xGl); xGrO = slew(xGrO, xGr);
             // ponytail pendulum in world space (hangs down, slightly back like the baked pose)
