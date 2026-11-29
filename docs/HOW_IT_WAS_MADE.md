@@ -68,6 +68,10 @@ The state line is `key=value` text so it can be parsed without a schema.
 * Sprint: the x1.5 speed boost is verified by reading `MaxSpeedMultiplier` while the sprint state is forced, and its removal on release.
 * Voice: events are created for every voice type; because the hidden desktop has no audio, `Play()` returns false there - audible checks still need a visible run.
 
+## 8b. VR mode without a headset
+
+A user report ("breast shoots out in VR") was reproduced headless: `CIRITH_VR=1` puts the mod in VR mode, and a test-only `SimMod()` rotates the spare finger bones the way BannerlordVR's grip/curl does. Dead ends: perturbing the whole hand compounded each frame and exploded the mesh; a "late" re-seat in `OnPreDisplayMissionTick` did not render (pose already submitted); pixel-diff assertions were too noisy (idle sway) so the suite checks bone angles (`PreDeg`/`PostDeg`). What worked: a Harmony postfix on `Skeleton.UpdateEntitialFramesFromLocalFrames`. Another hang cause found on the way: Steam not signed in shows a modal "Unable to initialize Steam API" on the hidden desktop (`listwin.ps1` finds it).
+
 ## 9. Rebuilding it for your own mod
 
 1. Keep your mod's DLL passive unless an env var is set, as in `SimSubModule.OnSubModuleLoad`.

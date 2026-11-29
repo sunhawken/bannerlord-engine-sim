@@ -42,9 +42,13 @@ python enginesim/sim.py down
 
 ### Test suites (`sim.py test ...`)
 
-`smoke`, `sprint` (speed multiplier on and off), `voice`, `jump` (the engine's own jump must play), `attacks` (action/animation names recognised), `hit` (a swing at a frozen enemy must reduce its hp), `give`. Each check prints its evidence. Add your own in `sim.py` (`SUITES`).
+`smoke`, `vr` (BannerlordVR finger-pose deformation of the jiggle bones must be re-seated), `sprint` (speed multiplier on and off), `voice`, `jump` (the engine's own jump must play), `attacks` (action/animation names recognised), `hit` (a swing at a frozen enemy must reduce its hp), `give`. Each check prints its evidence. Add your own in `sim.py` (`SUITES`).
 
 A first full run on the real engine: sprint 0.74 -> 1.11 and back; jump plays `act_jump/JumpEnd` and rises 0.66 m; frozen enemy 1.3 m away went 89 -> 83 hp from swings.
+
+### VR mode
+
+`sim.py up --vr` boots with `CIRITH_VR=1` (no headset needed; remembered for `build --restart` / `test`). `sim.py vr` shoots a contact sheet (`out/shots/vr_sheet.png`): normal / simulated VR finger pose without the fix / with the fix. Engine commands: `vrsim [on|off] [nofix]`, `vrjig`. `enginesim/listwin.ps1` lists windows on the hidden desktop (finds blocking dialogs such as the Steam sign-in warning).
 
 ## Known limits
 
