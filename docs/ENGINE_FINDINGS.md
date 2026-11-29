@@ -43,3 +43,8 @@ Facts established by experiments on the shipping game while building the sim and
 * Agent scale (~1.055) makes `MatrixFrame.TransformToLocal` (assumes orthonormal) give wrong results; compose with `TransformToParent` and normalise manually. *Verified.*
 * The Windows desktop-capture of the *user's* screen must never be used for sim screenshots - only in-engine `Utilities.TakeScreenshot`.
 * Modules loaded through Harmony: the Harmony module must come first in the module list; the mod should only touch `HarmonyLib` types when the `0Harmony` assembly is present, so it still loads without it.
+
+## BannerlordVR interaction (found by reading its log, not yet engine-verified)
+
+* BannerlordVR poses the hand's `finger0` bone (weapon grip, finger curl) and drives the hands from the controllers **after** a module's tick. A rig that hangs spare-bone jiggle on `l_finger0`/`r_finger0` (children of the hands) therefore follows the controller and the finger curl - the breast "shoots out". Fix: re-seat the spare bones from `MissionBehavior.OnPreDisplayMissionTick` using the parents' current frames, and set `finger_curl = 0` in the VR cfg. `sim.py up --vr` + `sim.py test vr` simulates the VR mod's hand/finger writes (`vrsim`) and measures the breast bone before/after the fix.
+* "Unable to initialize Steam API" (`#32770` "Warning") blocks a hidden boot when Steam is not logged in. `enginesim/listwin.ps1` lists the windows on the sim's hidden desktop to find such dialogs.
