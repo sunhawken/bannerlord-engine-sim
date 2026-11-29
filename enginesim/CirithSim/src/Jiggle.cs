@@ -91,6 +91,19 @@ namespace CirithSim
             foreach (var b in new[] { iBr, iPon }) { var fe = sk.GetBoneEntitialFrame((sbyte)b); fe.rotation.RotateAboutSide(1.0f); var pe2 = sk.GetBoneEntitialFrame(sk.GetParentBoneIndex((sbyte)b)); sk.SetBoneLocalFrame((sbyte)b, pe2.TransformToLocal(fe)); }
             sk.UpdateEntitialFramesFromLocalFrames();
         }
+        // dead / ragdolled agent: no more spring physics, but the spare bones (breasts, glutes, ponytail) must stay on the body they were last seated on; the ragdoll skeleton would otherwise hang them on the hands and feet
+        public void Corpse(Agent me)
+        {
+            try
+            {
+                if (!ok || rel.Count == 0) return; var vis = me.AgentVisuals; if (vis == null) return; var sk2 = vis.GetSkeleton(); if (sk2 == null) return;
+                if (!ReferenceEquals(sk2, sk)) sk = sk2;
+                if (Environment.GetEnvironmentVariable("CIRITH_NOCORPSE") == "1") { if (corpseTicks++ % 120 == 0) SimSubModule.L("corpse (reseat disabled): breastToChest=" + BrDist().ToString("0.000")); return; }
+                Reseat(); if (corpseTicks++ % 120 == 0) SimSubModule.L("corpse reseat: breastToChest pre=" + LastPre.ToString("0.000") + " post=" + LastPost.ToString("0.000") + " angleOff pre=" + PreDeg.ToString("0.0") + " post=" + PostDeg.ToString("0.0"));
+            }
+            catch (Exception e) { if (corpseTicks >= 0) { corpseTicks = -1000000; SimSubModule.L("jiggle corpse err " + e.Message); } }
+        }
+        public int corpseTicks;
         public void Update(Agent me, float dt)
         {
             if (!ok) { if (tries++ > 3) return; ok = Init(me); if (!ok) return; }

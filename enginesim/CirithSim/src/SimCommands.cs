@@ -33,7 +33,8 @@ namespace CirithSim
             }
             if (me != null && me.IsActive() && clock < holdUntil) { try { me.MovementFlags = holdFlags; } catch { } }
             else if (holdFlags != Agent.MovementControlFlag.None && clock >= holdUntil) { holdFlags = Agent.MovementControlFlag.None; try { if (scripted && me != null) me.MovementFlags = Agent.MovementControlFlag.None; } catch { } }
-            if (camOn && me != null && me.IsActive()) ApplyCam(me);
+            if (me != null && me.IsActive()) lastMe = me;
+            if (camOn && me != null && me.IsActive()) ApplyCam(me); else if (camOn && lastMe != null && lastMe.AgentVisuals != null) ApplyCam(lastMe);
             hb += dt; if (hb > 5f) { hb = 0; SimSubModule.L("simcmd: alive t=" + clock.ToString("0") + " dt=" + dt.ToString("0.000")); }
             poll += dt; if (poll < 0.1f) return; poll = 0;
             if (!File.Exists(cmdFile)) return;
@@ -45,7 +46,7 @@ namespace CirithSim
             }
         }
         float F(string[] a, int i, float d) { return a.Length > i && float.TryParse(a[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : d; }
-        float camAz, camEl = 0.1f, camDist = 3f, camH = 1f; bool camErr;
+        Agent lastMe; float camAz, camEl = 0.1f, camDist = 3f, camH = 1f; bool camErr;
         void ApplyCam(Agent me)
         {
             try
@@ -73,7 +74,9 @@ namespace CirithSim
         }
         void Run(string id, string cmd, string[] a, Agent me)
         {
-            if ((me == null || !me.IsActive()) && cmd != "log" && cmd != "quit" && cmd != "ping") { Out(id, false, "no active player agent"); return; }
+            bool cv = false;
+            if ((me == null || !me.IsActive()) && lastMe != null && (cmd == "shot" || cmd == "cam" || cmd == "camoff")) { me = lastMe; cv = true; }   // test: look at the corpse
+            if (!cv && (me == null || !me.IsActive()) && cmd != "log" && cmd != "quit" && cmd != "ping") { Out(id, false, "no active player agent"); return; }
             switch (cmd)
             {
                 case "ping": Out(id, true, "pong t=" + clock.ToString("0.0")); break;
@@ -125,6 +128,8 @@ namespace CirithSim
                         Out(id, true, "froze " + n + " enemy(ies) (target dummies)"); break;
                     }
                 case "heal": me.Health = me.HealthLimit; Out(id, true, "hp " + me.Health); break;
+                case "kill": try { var blow = new Blow(me.Index) { DamageType = DamageTypes.Cut, StrikeType = StrikeType.Swing, AttackType = AgentAttackType.Standard, BaseMagnitude = 9999f, InflictedDamage = 9999, GlobalPosition = me.Position + new Vec3(0, 0, 1.2f), Direction = Vec3.Forward, SwingDirection = Vec3.Forward, VictimBodyPart = BoneBodyPartType.Chest, DamageCalculated = true, NoIgnore = true };
+                        var cd = AttackCollisionData.GetAttackCollisionDataForDebugPurpose(false, false, false, true, false, false, false, false, false, false, false, false, CombatCollisionResult.StrikeAgent, 0, (int)StrikeType.Swing, (int)DamageTypes.Cut, 0, BoneBodyPartType.Chest, 0, Agent.UsageDirection.AttackUp, 0, CombatHitResultFlags.NormalHit, 0.5f, 0.5f, 0f, 0f, 0f, 0f, 0f, 0f, Vec3.Up, Vec3.Forward, blow.GlobalPosition, Vec3.Zero, Vec3.Zero, Vec3.Zero, Vec3.Up); me.RegisterBlow(blow, in cd); Out(id, true, "killed (test): health " + me.Health.ToString("0") + " active=" + me.IsActive()); } catch (Exception ke) { Out(id, false, "kill failed: " + ke.Message); } break;
                 case "brdbg2": Jiggle.WantDbg = true; Out(id, true, "requested"); break;
                 case "brdbg3": Out(id, true, Jiggle.Dbg ?? "none"); break;
                 case "brdbg": { var sk = me.AgentVisuals.GetSkeleton(); int nb = sk.GetBoneCount(); var sb = new System.Text.StringBuilder(); foreach (var nm in new[] { "spine2", "l_clavicle", "l_hand", "l_finger0", "r_finger0", "l_toe0" }) { for (int i = 0; i < nb; i++) if (sk.GetBoneName((sbyte)i) == nm) { var f = sk.GetBoneEntitialFrame((sbyte)i); var r = sk.GetBoneEntitialRestFrame((sbyte)i); sb.Append(nm + " cur=" + f.origin.ToString() + " rest=" + r.origin.ToString() + " fwd=" + f.rotation.f.ToString() + " restfwd=" + r.rotation.f.ToString() + " | "); } } Out(id, true, sb.ToString()); break; }

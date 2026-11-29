@@ -167,11 +167,13 @@ namespace CirithSim
                 foreach (var a in Mission.Current.Agents)
                 {
                     if (a != null && a.IsActive() && a.AgentVisuals != null && WeaponAnim.IsWielding(a) || (a != null && wanim.ContainsKey(a))) { if (!wanim.TryGetValue(a, out var wa)) { wa = new WeaponAnim(); wanim[a] = wa; SimSubModule.L("runtime: weapon controller attached to " + (a.Name ?? "agent")); } wa.Update(a, dt); }
+                    if (a != null && !a.IsActive() && a.AgentVisuals != null && jig.TryGetValue(a, out var jdead)) { jdead.Corpse(a); continue; }   // dead / ragdoll: keep the spare jiggle bones on the body (the ragdoll would hang them on the hands and feet)
                     if (a == null || !a.IsActive() || a.AgentVisuals == null || !WearsAny(a)) continue;
                     if (!jig.TryGetValue(a, out var j)) { j = new Jiggle(); jig[a] = j; SimSubModule.L("runtime: jiggle rig attached to " + (a.Name ?? "agent")); }
                     j.Update(a, dt); LateAgents = jig; if (CirithVR.Sim) j.SimMod();
                 }
-                clean += dt; if (clean > 5f) { clean = 0; foreach (var k in jig.Keys.Where(k => k == null || !k.IsActive()).ToList()) jig.Remove(k); foreach (var k in wanim.Keys.Where(k => k == null || !k.IsActive()).ToList()) { try { wanim[k].Release(k, "agent inactive"); wanim[k].Dispose(); } catch { } wanim.Remove(k); } }
+                foreach (var kvd in jig.ToList()) { var dk = kvd.Key; if (dk != null && !dk.IsActive()) { try { if (dk.AgentVisuals != null) kvd.Value.Corpse(dk); } catch { } } }   // dead agents are no longer in Mission.Agents: drive their spare bones from here
+                clean += dt; if (clean > 5f) { clean = 0; foreach (var k in jig.Keys.Where(k => k == null || (!k.IsActive() && (k.AgentVisuals == null || k.State == AgentState.Deleted))).ToList()) jig.Remove(k); foreach (var k in wanim.Keys.Where(k => k == null || !k.IsActive()).ToList()) { try { wanim[k].Release(k, "agent inactive"); wanim[k].Dispose(); } catch { } wanim.Remove(k); } }
             }
             catch (Exception e) { if (!err) { err = true; SimSubModule.L("runtime error " + e); } }
         }
