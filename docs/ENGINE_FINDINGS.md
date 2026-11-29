@@ -44,7 +44,11 @@ Facts established by experiments on the shipping game while building the sim and
 * The Windows desktop-capture of the *user's* screen must never be used for sim screenshots - only in-engine `Utilities.TakeScreenshot`.
 * Modules loaded through Harmony: the Harmony module must come first in the module list; the mod should only touch `HarmonyLib` types when the `0Harmony` assembly is present, so it still loads without it.
 
-## BannerlordVR interaction (found by reading its log, not yet engine-verified)
+## BannerlordVR interaction (engine-verified with a simulated hand/finger write)
 
-* BannerlordVR poses the hand's `finger0` bone (weapon grip, finger curl) and drives the hands from the controllers **after** a module's tick. A rig that hangs spare-bone jiggle on `l_finger0`/`r_finger0` (children of the hands) therefore follows the controller and the finger curl - the breast "shoots out". Fix: re-seat the spare bones from `MissionBehavior.OnPreDisplayMissionTick` using the parents' current frames, and set `finger_curl = 0` in the VR cfg. `sim.py up --vr` + `sim.py test vr` simulates the VR mod's hand/finger writes (`vrsim`) and measures the breast bone before/after the fix.
-* "Unable to initialize Steam API" (`#32770` "Warning") blocks a hidden boot when Steam is not logged in. `enginesim/listwin.ps1` lists the windows on the sim's hidden desktop to find such dialogs.
+* BannerlordVR poses the hand's `finger0` bone (weapon grip, finger curl) and drives the hands from the controllers **after** a module's tick. A jiggle rig hung on `l_finger0` (breast) / `r_finger0` (ponytail), children of the hands, follows that pose: simulating a finger rotation visibly collapses the breast and throws the ponytail out. *Verified (screenshots, `sim.py vr`).*
+* Writes made in `MissionBehavior.OnPreDisplayMissionTick` are **not rendered** (the pose is already submitted); writes in `OnMissionTick` are. A "fix late in the frame" therefore does nothing.
+* What works: a Harmony postfix on `Skeleton.UpdateEntitialFramesFromLocalFrames` that re-seats the spare bones on their body bones (stored relative to spine2/pelvis/head) whenever anyone updates the skeleton. Simulated finger pose: breast bone 57.3 deg off its target before, 0.2 deg after. *Verified.*
+* Jiggle strength in VR is the same as the normal game (25 m/s^2 clamp); only single-frame spikes above 90 m/s^2 (tracking snap/recentre) are dropped.
+* `sim.py vr` / `sim.py test vr` run this on the headless sim; `sim.py up --vr` boots in VR mode (remembered by build --restart/test).
+* "Unable to initialize Steam API" (`#32770` "Warning") blocks a hidden boot when Steam is not logged in. `enginesim/listwin.ps1` lists the windows on the sim's hidden desktop.
