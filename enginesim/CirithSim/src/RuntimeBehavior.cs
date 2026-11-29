@@ -128,6 +128,26 @@ namespace CirithSim
             }
             catch (Exception e) { SimSubModule.L("gripmeasure err " + e.Message); measN++; }
         }
+        // slow health regeneration while wearing her armor (HP per second; env CIRITH_REGEN, 0 = off). Not while dead; paused 3 s after taking damage so it does not trivialise a fight.
+        readonly CirithHud hud = new CirithHud(); public string HudDebug => hud.Debug;
+        static float regenRate = -1f; class RegenSt { public float last, quiet, acc; } readonly Dictionary<Agent, RegenSt> regenState = new Dictionary<Agent, RegenSt>();
+        void Regen(Agent a, float dt)
+        {
+            try
+            {
+                if (regenRate < 0) { var e = Environment.GetEnvironmentVariable("CIRITH_REGEN"); regenRate = string.IsNullOrEmpty(e) ? 0.4f : float.Parse(e, System.Globalization.CultureInfo.InvariantCulture); }
+                if (!regenState.TryGetValue(a, out var st)) { st = new RegenSt { last = a.Health }; regenState[a] = st; }
+                if (regenRate <= 0 || a.Health <= 0f || a.Health >= a.HealthLimit) { st.last = a.Health; st.quiet = 0f; st.acc = 0f; return; }
+                if (a.Health < st.last - 0.01f) st.quiet = 0f; else st.quiet += dt;                      // took damage since the last tick -> restart the 3 s pause
+                if (st.quiet > 3f)
+                {   // the engine rounds health writes UP to whole points, so collect the fractional regen and write whole HP only
+                    st.acc += regenRate * dt;
+                    if (st.acc >= 1f) { int n = (int)st.acc; st.acc -= n; a.Health = Math.Min(a.Health + n, a.HealthLimit); }
+                }
+                st.last = a.Health;
+            }
+            catch { }
+        }
         public static System.Collections.Generic.Dictionary<Agent, Jiggle> LateAgents;
         public override void OnMissionTick(float dt)
         {
@@ -171,7 +191,9 @@ namespace CirithSim
                     if (a == null || !a.IsActive() || a.AgentVisuals == null || !WearsAny(a)) continue;
                     if (!jig.TryGetValue(a, out var j)) { j = new Jiggle(); jig[a] = j; SimSubModule.L("runtime: jiggle rig attached to " + (a.Name ?? "agent")); }
                     j.Update(a, dt); LateAgents = jig; if (CirithVR.Sim) j.SimMod();
+                    Regen(a, dt);
                 }
+                { var hm = Agent.Main; hud.Tick(hm, dt, hm != null && hm.IsActive() && WearsAny(hm)); }
                 foreach (var kvd in jig.ToList()) { var dk = kvd.Key; if (dk != null && !dk.IsActive()) { try { if (dk.AgentVisuals != null) kvd.Value.Corpse(dk); } catch { } } }   // dead agents are no longer in Mission.Agents: drive their spare bones from here
                 clean += dt; if (clean > 5f) { clean = 0; foreach (var k in jig.Keys.Where(k => k == null || (!k.IsActive() && (k.AgentVisuals == null || k.State == AgentState.Deleted))).ToList()) jig.Remove(k); foreach (var k in wanim.Keys.Where(k => k == null || !k.IsActive()).ToList()) { try { wanim[k].Release(k, "agent inactive"); wanim[k].Dispose(); } catch { } wanim.Remove(k); } }
             }

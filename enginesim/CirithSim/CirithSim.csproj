@@ -18,6 +18,14 @@
     <Reference Include="TaleWorlds.MountAndBlade.View"><HintPath>$(G)/Modules/Native/bin/Win64_Shipping_Client/TaleWorlds.MountAndBlade.View.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="TaleWorlds.MountAndBlade.CustomBattle"><HintPath>$(G)/Modules/CustomBattle/bin/Win64_Shipping_Client/TaleWorlds.MountAndBlade.CustomBattle.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="TaleWorlds.Localization"><HintPath>$(G)/bin/Win64_Shipping_Client/TaleWorlds.Localization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.GauntletUI"><HintPath>$(G)/bin/Win64_Shipping_Client/TaleWorlds.GauntletUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.TwoDimension"><HintPath>$(G)/bin/Win64_Shipping_Client/TaleWorlds.TwoDimension.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.GauntletUI.Data"><HintPath>$(G)/bin/Win64_Shipping_Client/TaleWorlds.GauntletUI.Data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.GauntletUI.PrefabSystem"><HintPath>$(G)/bin/Win64_Shipping_Client/TaleWorlds.GauntletUI.PrefabSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.Engine.GauntletUI"><HintPath>$(G)/bin/Win64_Shipping_Client/TaleWorlds.Engine.GauntletUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.MountAndBlade.ViewModelCollection"><HintPath>$(G)/bin/Win64_Shipping_Client/TaleWorlds.MountAndBlade.ViewModelCollection.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TaleWorlds.MountAndBlade.GauntletUI"><HintPath>$(G)/Modules/Native/bin/Win64_Shipping_Client/TaleWorlds.MountAndBlade.GauntletUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Numerics.Vectors"><HintPath>$(G)/bin/Win64_Shipping_Client/System.Numerics.Vectors.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(G)/Modules/Bannerlord.Harmony/bin/Win64_Shipping_Client/0Harmony.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 </Project>
