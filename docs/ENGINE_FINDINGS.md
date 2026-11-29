@@ -52,3 +52,7 @@ Facts established by experiments on the shipping game while building the sim and
 * Jiggle strength in VR is the same as the normal game (25 m/s^2 clamp); only single-frame spikes above 90 m/s^2 (tracking snap/recentre) are dropped.
 * `sim.py vr` / `sim.py test vr` run this on the headless sim; `sim.py up --vr` boots in VR mode (remembered by build --restart/test).
 * "Unable to initialize Steam API" (`#32770` "Warning") blocks a hidden boot when Steam is not logged in. `enginesim/listwin.ps1` lists the windows on the sim's hidden desktop.
+
+## Flowing hair (ponytail) physics
+* The ponytail is one bone (`r_finger0`), so "water-like" hair = a lighter, longer, less-damped pendulum (damping 0.3 -> 0.2, buoyant gravity x0.65), trailing drag against body velocity, a slow idle drift, and a second lagging spring stage (wave overshoot), blended 60/40. `CIRITH_HAIR` scales it (0 = old stiff pendulum). Same in VR and non-VR (tilt cap 0.8 rad VR, 1.05 rad otherwise).
+* `sim.py hair [--vr]` runs a stress sequence, records per-tick ponytail angle / breast / glute offsets (`jigrec start|stop <file>`), and writes `out/gifs/hair_<mode>.gif`, a stills strip and a graph (examples in `docs/media`). Screenshot hitches suppress jiggle excitation, so judge motion from the graph, not only the GIF. Large GIFs (>15 MB) may not animate in previews: frames are cropped, 64 colours (~5 MB).
