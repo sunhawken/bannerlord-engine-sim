@@ -19,7 +19,7 @@ namespace CirithSim
     {
         Widget hero, parent, root; ImageWidget frame, fillW, trailW, trackW; bool built, failed, wasArmored; float shown = 1f, trail = 1f, hold, clock, lastHp = -1f, flash; string dbg = "";
         float aspect = 5.064f, tx0 = 0.1127f, ty0 = 0.730f, tx1 = 0.941f, ty1 = 0.820f; Sprite sFrame, sFill, sTrack; static bool logged; int tickN;
-        const float WU = 396f;   // frame width in layout units (0.8333 px per unit at 1600x900 -> ~330 px: the art is a long thin bar, so it is drawn ~1.35x the default footprint to keep the bar readable)
+        const float WU = 515f;   // frame width in layout units (0.8333 px per unit at 1600x900 -> ~330 px: the art is a long thin bar, so it is drawn ~1.35x the default footprint to keep the bar readable)
         public string Debug => dbg;
         static bool hideLogged; static void HideHero(Widget w, bool hide) { try { var p = w.GetType().GetProperty("ShowHealthBar"); if (p != null) p.SetValue(w, !hide); } catch (Exception e) { if (!hideLogged) { hideLogged = true; SimSubModule.L("hud: ShowHealthBar set failed " + e.Message); } } try { w.IsHidden = hide; } catch { } w.IsVisible = !hide; try { w.SetGlobalAlphaRecursively(hide ? 0f : 1f); } catch { } }
         static Sprite MakeSprite(string path)
