@@ -64,3 +64,6 @@ therefore wrong in game (measured 10-17 cm at the arm; symptom: hollow/thin fore
 Verifying: sim command `bones` then `bonesw` dumps the engine skeleton's entitial bone frames (ModuleData-side shots/bones.txt); transplant/ingame_cmp.py compares it with the offline FK (identical, 0.00 cm), so a
 mismatch is always in the mesh/skinning, not the pose. Direct geometry scan: transplant/geoscan2.py (ANGLE=0/1) = nearest-surface distance both ways vs the mirrored original.
 Result after refit: right arm mean 0.67 cm, p95 1.6 cm.
+
+## Jiggle spike hardening (2026-11-29)
+Jiggle.Update now, in VR and flat alike: (1) drops single-frame accelerations >90 m/s^2 (was VR only), (2) low-passes the acceleration input (tau 25 ms), (3) slew-limits the breast/glute output (3 m/s) and the ponytail direction (20 rad/s) so nothing can pop between frames. Sim: flat walk recording max per-frame step breast 0.27 cm, glute 0.24 cm, pony 4.8 deg; vrsim: breast 0.56 cm, pony 1.5 deg, re-seat angle error 0.2 deg.
