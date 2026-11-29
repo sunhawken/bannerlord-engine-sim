@@ -15,6 +15,7 @@ It was built while porting a custom character (armor, weapon, animations, jiggle
 | `enginesim/simctl.ps1` | thin PowerShell client of the same command channel |
 | `enginesim/CirithSim/src/SimCommands.cs` | the engine side of the live command channel (reads `simcmd.txt`, answers in `simout.txt`) |
 | `enginesim/CirithSim/src/SimSubModule.cs` | module entry + the older one-shot harness (auto Custom Battle, scripted cameras, screenshots) |
+| `docs/HEADLESS.md` | **start here:** the short recipe for how the headless (hidden-desktop) Bannerlord works, its command channel, CLI and gotchas |
 | `docs/HOW_IT_WAS_MADE.md` | the full story: how it was built, in order, with the dead ends |
 | `docs/ENGINE_FINDINGS.md` | Bannerlord engine facts discovered on the way (APIs, quirks, crash causes) |
 
